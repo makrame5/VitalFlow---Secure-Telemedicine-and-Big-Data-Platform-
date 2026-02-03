@@ -1,0 +1,112 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Big Data & Spark
+metastore_db/
+derby.log
+spark-warehouse/
+checkpoint/
+*.log
+logs/
+
+# Hadoop
+hadoop-data/
+hdfs/
+namenode/
+datanode/
+
+# MongoDB
+mongodb-data/
+
+# Kafka
+kafka-logs/
+zookeeper/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Data files (décommentez si vous ne voulez pas versionner les données)
+# *.csv
+# *.parquet
+# *.json
+# clinical_data.csv
+
+# Documentation
+docs/
+
+# Configuration sensible
+.env
+.env.local
+*.key
+*.pem
+secrets/
+config/local.py
+
+# Grafana
+grafana/data/
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+.cache/

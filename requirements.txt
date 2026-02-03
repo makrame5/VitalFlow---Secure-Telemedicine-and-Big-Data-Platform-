@@ -1,0 +1,7 @@
+kafka-python
+random
+numpy
+pandas
+json
+datetime
+requests

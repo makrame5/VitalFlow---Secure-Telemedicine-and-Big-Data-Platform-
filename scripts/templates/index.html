@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Monitoring System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                <span class="logo-text">VitalWatch</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="/analytics" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span>Analytics</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">System Online</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <h1 class="page-title">Real-Time Monitoring</h1>
+                <p class="page-subtitle">Live patient vital signs dashboard</p>
+            </div>
+            <div class="header-right">
+                <div class="live-badge">
+                    <span class="live-pulse"></span>
+                    <span>LIVE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <section class="stats-section">
+            <div class="stat-card primary">
+                <div class="stat-icon-wrapper blue">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">Active Patients</p>
+                    <p class="stat-value" id="stat-patients">-</p>
+                </div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-icon-wrapper orange">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">Anomalies (1h)</p>
+                    <p class="stat-value" id="stat-anomalies">-</p>
+                </div>
+            </div>
+
+            <div class="stat-card danger">
+                <div class="stat-icon-wrapper red">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">Critical Risk</p>
+                    <p class="stat-value" id="stat-critical">-</p>
+                </div>
+            </div>
+
+            <div class="stat-card danger">
+                <div class="stat-icon-wrapper red">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">High Risk</p>
+                    <p class="stat-value" id="stat-high">-</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Pathology Stats -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">🤖 AI-Detected Conditions (Last Hour)</h2>
+                <span class="refresh-time">Auto-classified by ML</span>
+            </div>
+            <div class="card-body">
+                <div id="pathology-stats-grid" class="pathology-stats-grid">
+                    <div class="pathology-stat" data-type="Normal">
+                        <span class="pathology-icon">✅</span>
+                        <div class="pathology-content">
+                            <p class="pathology-label">Normal</p>
+                            <p class="pathology-value" id="path-normal">0</p>
+                        </div>
+                    </div>
+                    <div class="pathology-stat" data-type="Cardiac Alert">
+                        <span class="pathology-icon">❤️</span>
+                        <div class="pathology-content">
+                            <p class="pathology-label">Cardiac</p>
+                            <p class="pathology-value" id="path-cardiac">0</p>
+                        </div>
+                    </div>
+                    <div class="pathology-stat" data-type="Respiratory">
+                        <span class="pathology-icon">🫁</span>
+                        <div class="pathology-content">
+                            <p class="pathology-label">Respiratory</p>
+                            <p class="pathology-value" id="path-respiratory">0</p>
+                        </div>
+                    </div>
+                    <div class="pathology-stat" data-type="Fever">
+                        <span class="pathology-icon">🌡️</span>
+                        <div class="pathology-content">
+                            <p class="pathology-label">Fever</p>
+                            <p class="pathology-value" id="path-fever">0</p>
+                        </div>
+                    </div>
+                    <div class="pathology-stat" data-type="Sepsis Risk">
+                        <span class="pathology-icon">⚠️</span>
+                        <div class="pathology-content">
+                            <p class="pathology-label">Sepsis Risk</p>
+                            <p class="pathology-value" id="path-sepsis">0</p>
+                        </div>
+                    </div>
+                    <div class="pathology-stat" data-type="Hypotension">
+                        <span class="pathology-icon">📉</span>
+                        <div class="pathology-content">
+                            <p class="pathology-label">Hypotension</p>
+                            <p class="pathology-value" id="path-hypotension">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Current Vital Signs -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Current Vital Signs</h2>
+                <span class="refresh-time">Refreshes every 10s</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrapper">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Heart Rate</th>
+                                <th>SpO2</th>
+                                <th>Temperature</th>
+                                <th>AI Diagnosis</th>
+                                <th>Device</th>
+                                <th>Last Update</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vital-tbody">
+                            <tr><td colspan="7" class="loading-cell">Loading data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trends -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Vital Signs Trends</h2>
+                <span class="time-range">Last 30 minutes</span>
+            </div>
+            <div class="card-body">
+                <div class="charts-row">
+                    <div class="chart-box">
+                        <h3 class="chart-label">Heart Rate (BPM)</h3>
+                        <canvas id="chart-hr"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h3 class="chart-label">SpO2 (%)</h3>
+                        <canvas id="chart-spo2"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h3 class="chart-label">Temperature (°C)</h3>
+                        <canvas id="chart-temp"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Pathology Insights -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">🔬 AI Pathology Insights</h2>
+                <div class="filter-controls">
+                    <div class="control-group">
+                        <label>Filter by Condition</label>
+                        <select id="pathology-filter" class="modern-select">
+                            <option value="all">All Conditions</option>
+                            <option value="Cardiac Alert">Cardiac Alert</option>
+                            <option value="Respiratory">Respiratory</option>
+                            <option value="Fever">Fever</option>
+                            <option value="Sepsis Risk">Sepsis Risk</option>
+                            <option value="Hypotension">Hypotension</option>
+                            <option value="Normal">Normal</option>
+                        </select>
+                    </div>
+                    <button id="export-pathology-btn" class="export-btn" title="Export to CSV">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        Export
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-wrapper">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Condition</th>
+                                <th>Alert Level</th>
+                                <th>Confidence</th>
+                                <th>Reasons</th>
+                                <th>Vitals</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pathology-tbody">
+                            <tr><td colspan="7" class="loading-cell">Loading AI classifications...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patient History -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Patient History</h2>
+                <div class="filter-controls">
+                    <div class="control-group">
+                        <label>Patient</label>
+                        <select id="history-patient-select" class="modern-select"></select>
+                    </div>
+                    <div class="control-group">
+                        <label>Time Range</label>
+                        <select id="history-days-select" class="modern-select">
+                            <option value="1">Last 24 hours</option>
+                            <option value="3">Last 3 days</option>
+                            <option value="7" selected>Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Search</label>
+                        <input type="text" id="history-search" class="modern-select" placeholder="Filter records...">
+                    </div>
+                    <button id="export-history-btn" class="export-btn" title="Export to CSV">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        Export
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="history-info">
+                    <span id="history-count" class="record-count">0 records</span>
+                    <div class="pagination-info">
+                        <span id="pagination-info">Page 1</span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="modern-table sortable-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-column="timestamp">
+                                    Timestamp
+                                    <span class="sort-icon">⇅</span>
+                                </th>
+                                <th class="sortable" data-column="heart_rate">
+                                    Heart Rate (bpm)
+                                    <span class="sort-icon">⇅</span>
+                                </th>
+                                <th class="sortable" data-column="spo2">
+                                    SpO2 (%)
+                                    <span class="sort-icon">⇅</span>
+                                </th>
+                                <th class="sortable" data-column="temperature">
+                                    Temp (°C)
+                                    <span class="sort-icon">⇅</span>
+                                </th>
+                                <th>Device</th>
+                                <th class="sortable" data-column="status">
+                                    Status
+                                    <span class="sort-icon">⇅</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody">
+                            <tr><td colspan="6" class="empty-cell">Select a patient to view history</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-controls">
+                    <button id="prev-page-btn" class="page-btn" disabled>← Previous</button>
+                    <div id="page-numbers" class="page-numbers"></div>
+                    <button id="next-page-btn" class="page-btn" disabled>Next →</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>

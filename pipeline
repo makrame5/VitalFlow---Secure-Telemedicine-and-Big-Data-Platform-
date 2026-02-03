@@ -1,0 +1,105 @@
+🧪 TEST COMPLET DU PIPELINE
+Étape 1 : Démarrer tous les services
+
+Ouvre 4 terminaux dans VS Code :
+
+Terminal 1 - Kafka :
+bash
+
+cd ~/kafka
+./bin/zookeeper-server-start.sh config/zookeeper.properties
+
+Terminal 2 - Kafka Broker :
+bash
+
+cd ~/kafka
+echo "Terminal 2: Kafka Broker"
+./bin/kafka-server-start.sh config/server.properties
+
+=======================
+
+Terminal 3 - Producteur Python :
+bash
+
+cd ~/Desktop/"Big Data"/scripts
+python3 hospital_producer.py
+
+Terminal 4 - Spark Streaming :
+bash
+
+cd ~/Desktop/"Big Data"/scripts
+./start_spark_streaming.sh
+
+
+Ouvre un Terminal 5 :
+
+Mongo DB 
+
+spark_ui.png : Interface web de Spark (http://localhost:4040)
+
+===========================================
+Grafana 
+python3 export_to_sqlite.py
+
+
+
+Option A — Fix directory permissions (recommended)
+
+Give the grafana group write access to the directory so your user (now in the grafana group) can create journal files:
+
+# Make the directory owned by grafana and group-writable
+sudo chown -R grafana:grafana /var/lib/grafana
+sudo chmod 775 /var/lib/grafana
+
+# Ensure DB is group-writable by grafana
+sudo chgrp grafana /var/lib/grafana/hospital_data.db
+sudo chmod 664 /var/lib/grafana/hospital_data.db
+
+# Reload your group membership in this shell (or open a new terminal)
+newgrp grafana
+
+Then run the exporter writing directly to that DB:
+
+
+export HOSPITAL_SQLITE_PATH=/var/lib/grafana/hospital_data.db
+unset HOSPITAL_SQLITE_JOURNAL   # keep default WAL for safe concurrency
+====> python3 "/home/hadoop/Desktop/Big Data/scripts/export_to_sqlite.py"
+
+quick check 
+sqlite3 /var/lib/grafana/hospital_data.db ".tables"
+sqlite3 /var/lib/grafana/hospital_data.db "SELECT time,value,metric FROM vital_signs_hr ORDER BY time DESC LIMIT 5;"
+
+Check that rows are being written:
+
+sqlite3 /var/lib/grafana/hospital_data.db "SELECT COUNT(*) FROM vital_signs;"sqlite3 /var/lib/grafana/hospital_data.db "SELECT MIN(timestamp), MAX(timestamp) FROM vital_signs;"
+
+
+
+Open CUA ================> Topic 
+
+Node Red 
+Docker compose
+
+
+
+
+
+Data Base =================> Hadoop 
+
+
+
+
+spark-submit \
+  --packages org.mongodb.spark:mongo-spark-connector_2.12:3.0.2 \
+  load_hadoop_history_to_mongo.py
+  
+  
+  
+  export HADOOP_HISTORY_PATH=hdfs:///path/to/your/historical/parquet
+export MONGO_URI="mongodb://localhost:27017/hospital.sensor_data_history"
+
+
+
+================
+cd "/home/hadoop/Desktop/Big Data/scripts"
+./start_ml_system.sh
